@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <!-- styles.css holds all visual tokens, layout, components, and new auth/modal rules -->
+    <link rel="stylesheet" href="styles.css" />
+    <title>Sign In — UTG Opportunity Board</title>
+  </head>
+  <body>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ══════════════════════════════════════════════════════════════
+     LOGIN / SIGN-UP PAGE
+     This file is completely standalone: no nav, no footer, no
+     app content. The auth gate is the only thing visible here.
+     script.js is included only for auth functions (doLogin,
+     doSignup, setAuthTab, authError, showToast).     
+══════════════════════════════════════════════════════════════ -->
+
+    <!-- Full-screen centered card with a forest-green gradient background -->
+    <div id="authGate" role="main" tabindex="-1">
+      <div class="auth-card">
+        <!-- Brand strip at the top of the card -->
+        <div class="auth-brand">
+          <span class="nav__badge">UTG</span>
+          <span class="bn">Opportunity Board</span>
+        </div>
+
+        <h1 class="auth-h1">Welcome, <em>Bantaba</em></h1>
+        <p class="auth-sub">
+          Sign in with your University of The Gambia student email to browse,
+          bookmark, and apply for opportunities.
+        </p>
+
+        <!-- Domain restriction notice -->
+        <div class="auth-domain-badge">
+          &#x1F512; Access limited to @utg.edu.gm student emails
+        </div>
+
+        <!-- Tab switcher: Sign in / Create account -->
+        <div
+          class="auth-tabs"
+          role="tablist"
+          aria-label="Authentication switch"
+        >
+          <button
+            type="button"
+            class="auth-tab on"
+            id="tabLogin"
+            role="tab"
+            aria-selected="true"
+            aria-controls="formLogin"
+            onclick="setAuthTab('login')"
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            class="auth-tab"
+            id="tabSignup"
+            role="tab"
+            aria-selected="false"
+            aria-controls="formSignup"
+            onclick="setAuthTab('signup')"
+          >
+            Create account
+          </button>
+        </div>
+
+        <!-- ── SIGN IN FORM ──────────────────────────────────────── -->
+        <form
+          id="formLogin"
+          role="tabpanel"
+          aria-labelledby="tabLogin"
+          onsubmit="
+            event.preventDefault();
+            doLogin();
+          "
+        >
+          <div class="auth-field">
+            <label for="li-email">UTG email</label>
+            <input
+              id="li-email"
+              name="email"
+              type="email"
+              placeholder="yourname@utg.edu.gm"
+              autocomplete="username"
+              required
+              autofocus
+            />
+          </div>
+          <div class="auth-field auth-field--password">
+            <label for="li-pass">Password</label>
+            <div class="password-field">
+              <input
+                id="li-pass"
+                name="password"
+                type="password"
+                placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;"
+                autocomplete="current-password"
+                minlength="4"
+                required
+              />
+              <button
+                type="button"
+                class="pw-toggle"
+                id="li-pass-toggle"
+                onclick="togglePassword('li-pass', 'li-pass-toggle')"
+                aria-label="Show or hide password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+          <!-- Error message shown by authError() in script.js -->
+          <p class="auth-err" id="li-err" aria-live="assertive"></p>
+          <button class="btn btn-primary auth-submit" type="submit">
+            Sign in
+          </button>
+        </form>
+
+        <!-- ── CREATE ACCOUNT FORM ───────────────────────────────── -->
+        <form
+          id="formSignup"
+          role="tabpanel"
+          aria-labelledby="tabSignup"
+          hidden
+          onsubmit="
+            event.preventDefault();
+            doSignup();
+          "
+        >
+          <div class="auth-field">
+            <label for="su-name">Full name</label>
+            <input
+              id="su-name"
+              name="fullName"
+              type="text"
+              placeholder="Yusupha Bah"
+              autocomplete="name"
+              required
+            />
+          </div>
+          <div class="auth-field">
+            <label for="su-email">UTG email</label>
+            <input
+              id="su-email"
+              name="email"
+              type="email"
+              placeholder="yourname@utg.edu.gm"
+              autocomplete="username"
+              aria-describedby="su-email-hint"
+              required
+            />
+            <p class="auth-hint" id="su-email-hint">
+              Must end in @utg.edu.gm — how we confirm you are a UTG student.
+            </p>
+          </div>
+          <div class="auth-field">
+            <label for="su-id">Student ID (optional)</label>
+            <input
+              id="su-id"
+              name="studentId"
+              type="text"
+              placeholder="20220915"
+              autocomplete="off"
+            />
+          </div>
+          <div class="auth-field auth-field--password">
+            <label for="su-pass">Password</label>
+            <div class="password-field">
+              <input
+                id="su-pass"
+                name="password"
+                type="password"
+                placeholder="At least 4 characters"
+                autocomplete="new-password"
+                minlength="4"
+                required
+                oninput="updatePasswordStrength(this.value, 'su-pw-meter')"
+              />
+              <button
+                type="button"
+                class="pw-toggle"
+                id="su-pass-toggle"
+                onclick="togglePassword('su-pass', 'su-pass-toggle')"
+                aria-label="Show or hide password"
+              >
+                Show
+              </button>
+            </div>
+            <div class="pw-meter" id="su-pw-meter" aria-live="polite">
+              Strength: very weak
+            </div>
+          </div>
+          <p class="auth-err" id="su-err" aria-live="assertive"></p>
+          <button class="btn btn-primary auth-submit" type="submit">
+            Create account
+          </button>
+        </form>
+
+        <p class="auth-foot">
+          University of The Gambia &middot; Your data stays on this device.
+        </p>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      // On this page we only need auth functions from script.js.
+      // If the student is already logged in, skip the login page.
+      if (currentUser()) {
+        window.location.href = "index.html";
+      }
+
+      // Allow pressing Enter on the password fields to submit.
+      bindAuthEnter("li-pass", doLogin);
+      bindAuthEnter("su-pass", doSignup);
+    </script>
+  </body>
+</html>

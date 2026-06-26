@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <!-- styles.css holds all visual tokens, layout, components, and new auth/modal rules -->
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .cats__title {
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 3vw, 2.1rem);
+        font-weight: 400;
+        color: #849399;
+      }
+
+      .cats__title-accent {
+        color: var(--forest-l);
+        font-style: italic;
+      }
+
+      .cats__subtitle {
+        color: var(--ink-3);
+        margin-top: 4px;
+        font-size: 0.9rem;
+      }
+
+      .section-heading {
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 3vw, 2.1rem);
+        font-weight: 400;
+      }
+
+      .section-heading--accent {
+        color: var(--ink);
+      }
+
+      .section-heading__em {
+        font-style: italic;
+      }
+
+      .section-heading__em--forest {
+        color: var(--forest-l);
+      }
+
+      .section-heading__em--gold {
+        color: var(--gold-l);
+      }
+
+      .section-subtitle {
+        margin-top: 4px;
+        font-size: 0.9rem;
+      }
+
+      .section-subtitle--muted {
+        color: var(--ink-3);
+      }
+
+      .section-subtitle--light {
+        color: rgba(255, 255, 255, 0.55);
+      }
+
+      .nav__bm-count {
+        display: none;
+      }
+
+      .modal-fullwidth-button {
+        width: 100%;
+        margin-top: 6px;
+      }
+
+      .modal-subheading {
+        color: var(--ink-4);
+        font-size: 0.8rem;
+        margin-top: 2px;
+      }
+
+      .modal-fullwidth {
+        width: 100%;
+      }
+
+      .modal-success {
+        display: none;
+      }
+    </style>
+    <title>Home — UTG Opportunity Board</title>
+  </head>
+  <body>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ── NAV ─────────────────────────────────────────────────────────────── -->
+    <header>
+      <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+        <div class="nav__inner">
+          <!-- Logo: clicking it always goes to the home page -->
+          <div
+            class="nav__logo"
+            onclick="goto('home')"
+            role="button"
+            tabindex="0"
+            aria-label="UTG Opportunity Board home"
+          >
+            <span class="nav__badge">UTG</span>
+            <span class="nav__name">Opportunity <em>Board</em></span>
+          </div>
+
+          <!-- Desktop nav links — data-page maps to PAGE_MAP keys in script.js -->
+          <div class="nav__links" role="menubar">
+            <button class="nav__link" data-page="home" role="menuitem">
+              Home
+            </button>
+            <button class="nav__link" data-page="opps" role="menuitem">
+              Opportunities
+            </button>
+            <button class="nav__link" data-page="post" role="menuitem">
+              Post Opportunity
+            </button>
+            <button class="nav__link" data-page="about" role="menuitem">
+              About
+            </button>
+            <button class="nav__link" data-page="bookmarks" role="menuitem">
+              Bookmarks<span class="nav__bm-count" id="bmCount">0</span>
+            </button>
+            <button class="nav__link" data-page="contact" role="menuitem">
+              Contact
+            </button>
+          </div>
+
+          <!-- User pill: painted by paintUserPill() in script.js -->
+          <div
+            class="nav__user"
+            id="navUserPill"
+            aria-label="Signed-in user"
+          ></div>
+
+          <!-- Hamburger button (visible on mobile only via CSS) -->
+          <button
+            class="nav__burger"
+            id="burger"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+        <!-- Mobile drawer — toggled by the hamburger button -->
+        <div class="nav__mobile" id="mobileMenu" role="menu">
+          <button class="nav__link" data-page="home" role="menuitem">
+            Home
+          </button>
+          <button class="nav__link" data-page="opps" role="menuitem">
+            Opportunities
+          </button>
+          <button class="nav__link" data-page="post" role="menuitem">
+            Post Opportunity
+          </button>
+          <button class="nav__link" data-page="about" role="menuitem">
+            About
+          </button>
+          <button class="nav__link" data-page="bookmarks" role="menuitem">
+            Bookmarks
+          </button>
+          <button class="nav__link" data-page="contact" role="menuitem">
+            Contact
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════
+     HOME PAGE  (index.html)
+     Sections: Hero, Category strip, Featured listings, How it
+     works, CTA band.
+══════════════════════════════════════════════════════════════ -->
+    <main id="mainContent" aria-label="Home page">
+      <!-- ── HERO ───────────────────────────────────────────────── -->
+      <section class="hero" aria-labelledby="hero-h1">
+        <div class="hero__content">
+          <div class="hero__eyebrow">University of The Gambia</div>
+
+          <h1 class="hero__h1" id="hero-h1">
+            Your next big<br />opportunity<br /><em>starts here.</em>
+          </h1>
+
+          <p class="hero__sub">
+            One centralised place for all internships, scholarships,
+            competitions, and workshops available to UTG students. Founded in
+            1999 with the motto
+            <em>&ldquo;Knowledge for Service&rdquo;</em> — UTG deserves a board
+            that lives up to it.
+          </p>
+
+          <div class="hero__btns">
+            <button class="btn btn-primary" onclick="goto('opps')">
+              Browse Opportunities
+            </button>
+            <button class="btn btn-outline" onclick="goto('about')">
+              How it works
+            </button>
+          </div>
+
+          <!-- Live stats row -->
+          <div class="hero__stats" aria-label="Site statistics">
+            <div>
+              <span class="hstat__n">12+</span>
+              <span class="hstat__l">Active listings</span>
+            </div>
+            <div class="hero__divider"></div>
+            <div>
+              <span class="hstat__n">6</span>
+              <span class="hstat__l">Categories</span>
+            </div>
+            <div class="hero__divider"></div>
+            <div>
+              <span class="hstat__n">Free</span>
+              <span class="hstat__l">Always free</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decorative floating cards (hidden on small screens via CSS) -->
+        <div class="hero__visual" aria-hidden="true">
+          <div class="fc">
+            <span class="tag tag-internship fc__tag">Internship</span>
+            <div class="fc__title">Software Dev Intern</div>
+            <div class="fc__org">Gamtel &middot; Banjul</div>
+            <div class="fc__dl">&#x23F0; 4 days left</div>
+          </div>
+          <div class="fc">
+            <span class="tag tag-scholarship fc__tag">Scholarship</span>
+            <div class="fc__title">Commonwealth Masters</div>
+            <div class="fc__org">UK &middot; Fully Funded</div>
+            <div class="fc__dl">&#x23F0; 18 days left</div>
+          </div>
+          <div class="fc">
+            <span class="tag tag-workshop fc__tag">Workshop</span>
+            <div class="fc__title">Data Science Bootcamp</div>
+            <div class="fc__org">Remote &middot; Free</div>
+            <div class="fc__dl">&#x23F0; 7 days left</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CATEGORY STRIP ────────────────────────────────────── -->
+      <!-- Clicking a category navigates to opportunities.html?type=... -->
+      <section class="cats" aria-labelledby="cats-h2">
+        <div class="wrap">
+          <div class="sec__hd">
+            <div>
+              <h2 id="cats-h2" class="cats__title">
+                Browse by
+                <em class="cats__title-accent">category</em>
+              </h2>
+              <p class="cats__subtitle">
+                Filter opportunities by what matters most to you
+              </p>
+            </div>
+            <button class="see-all" onclick="goto('opps')">
+              View all &rarr;
+            </button>
+          </div>
+
+          <div class="cats__grid">
+            <div
+              class="cat"
+              onclick="gotoFilter('internship')"
+              role="button"
+              tabindex="0"
+              aria-label="Browse internships"
+            >
+              <div class="cat__ico">&#x1F4BC;</div>
+              <div class="cat__name">Internships</div>
+              <div class="cat__n">Work experience</div>
+            </div>
+            <div
+              class="cat"
+              onclick="gotoFilter('scholarship')"
+              role="button"
+              tabindex="0"
+              aria-label="Browse scholarships"
+            >
+              <div class="cat__ico">&#x1F393;</div>
+              <div class="cat__name">Scholarships</div>
+              <div class="cat__n">Funded study</div>
+            </div>
+            <div
+              class="cat"
+              onclick="gotoFilter('competition')"
+              role="button"
+              tabindex="0"
+              aria-label="Browse competitions"
+            >
+              <div class="cat__ico">&#x1F3C6;</div>
+              <div class="cat__name">Competitions</div>
+              <div class="cat__n">Prizes &amp; recognition</div>
+            </div>
+            <div
+              class="cat"
+              onclick="gotoFilter('workshop')"
+              role="button"
+              tabindex="0"
+              aria-label="Browse workshops"
+            >
+              <div class="cat__ico">&#x1F6E0;&#xFE0F;</div>
+              <div class="cat__name">Workshops</div>
+              <div class="cat__n">Skills &amp; training</div>
+            </div>
+            <div
+              class="cat"
+              onclick="gotoFilter('grant')"
+              role="button"
+              tabindex="0"
+              aria-label="Browse grants"
+            >
+              <div class="cat__ico">&#x1F4B0;</div>
+              <div class="cat__name">Grants</div>
+              <div class="cat__n">Project funding</div>
+            </div>
+            <div
+              class="cat"
+              onclick="gotoFilter('volunteer')"
+              role="button"
+              tabindex="0"
+              aria-label="Browse volunteer roles"
+            >
+              <div class="cat__ico">&#x1F91D;</div>
+              <div class="cat__name">Volunteer</div>
+              <div class="cat__n">Give back</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── FEATURED LISTINGS ─────────────────────────────────── -->
+      <!-- Grid is populated by renderHome() from script.js -->
+      <section class="featured wrap" aria-labelledby="feat-h2">
+        <div class="sec__hd">
+          <div>
+            <h2 id="feat-h2" class="section-heading section-heading--accent">
+              <em class="section-heading__em section-heading__em--forest"
+                >Featured</em
+              >
+              opportunities
+            </h2>
+            <p class="section-subtitle section-subtitle--muted">
+              Closing soonest — do not wait
+            </p>
+          </div>
+          <button class="see-all" onclick="goto('opps')">See all &rarr;</button>
+        </div>
+        <!-- renderHome() fills this grid on page load -->
+        <div
+          class="opp-grid"
+          id="homeGrid"
+          aria-label="Featured opportunity listings"
+        ></div>
+      </section>
+
+      <!-- ── HOW IT WORKS ──────────────────────────────────────── -->
+      <section class="how" aria-labelledby="how-h2">
+        <div class="wrap">
+          <div class="sec__hd">
+            <h2 id="how-h2" class="section-heading">
+              How it
+              <em class="section-heading__em section-heading__em--gold"
+                >works</em
+              >
+            </h2>
+            <p class="section-subtitle section-subtitle--light">
+              Three steps to your next opportunity
+            </p>
+          </div>
+          <div class="how__steps">
+            <div class="how__step">
+              <div class="how__num">1</div>
+              <h3>Browse &amp; Search</h3>
+              <p>
+                Explore curated opportunities filtered by type, deadline, field,
+                and location.
+              </p>
+            </div>
+            <div class="how__arrow" aria-hidden="true">&rarr;</div>
+            <div class="how__step">
+              <div class="how__num">2</div>
+              <h3>Bookmark Favourites</h3>
+              <p>
+                Save the ones that interest you and come back to them any time
+                before the deadline.
+              </p>
+            </div>
+            <div class="how__arrow" aria-hidden="true">&rarr;</div>
+            <div class="how__step">
+              <div class="how__num">3</div>
+              <h3>Apply on Time</h3>
+              <p>
+                Open the Apply modal, fill in your details, and submit — all
+                without leaving the board.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CTA BAND ───────────────────────────────────────────── -->
+      <div class="ctaband" role="complementary">
+        <h2>Know an opportunity? Share it.</h2>
+        <p>
+          Help your fellow UTG students by posting internships, scholarships, or
+          workshops you have found.
+        </p>
+        <button class="btn btn-primary" onclick="goto('post')">
+          Post an Opportunity
+        </button>
+      </div>
+    </main>
+    <!-- ── DETAILS MODAL ──────────────────────────────────────────────────── -->
+    <!-- Hidden by default; openDetailsModal() adds class "show" to reveal it -->
+    <div
+      class="modal-overlay"
+      id="detailsModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detailsTitle"
+    >
+      <div class="modal-box">
+        <div class="modal-hd">
+          <h3 id="detailsTitle">Opportunity Details</h3>
+          <button
+            class="modal-close"
+            onclick="closeModal('detailsModal')"
+            aria-label="Close"
+          >
+            &#x2715;
+          </button>
+        </div>
+        <div class="modal-body" id="detailsBody"></div>
+        <!-- "Apply Now" inside the details modal closes it then opens the apply modal -->
+        <button
+          type="button"
+          class="btn btn-primary modal-fullwidth-button"
+          id="detailsApplyBtn"
+        >
+          Apply Now
+        </button>
+      </div>
+    </div>
+
+    <!-- ── APPLY MODAL ────────────────────────────────────────────────────── -->
+    <!-- Hidden by default; openApplyModal() populates and reveals it -->
+    <div
+      class="modal-overlay"
+      id="applyModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="applyTitle"
+    >
+      <div class="modal-box">
+        <div class="modal-hd">
+          <div>
+            <h3 id="applyTitle">Apply</h3>
+            <!-- Sub-heading filled with org name + deadline by openApplyModal() -->
+            <p id="applySub" class="modal-subheading"></p>
+          </div>
+          <button
+            class="modal-close"
+            onclick="closeModal('applyModal')"
+            aria-label="Close"
+          >
+            &#x2715;
+          </button>
+        </div>
+
+        <!-- Application form — visible by default inside the modal -->
+        <div id="applyForm">
+          <!-- Hidden field stores which opportunity this application is for -->
+          <input type="hidden" id="applyOppId" />
+
+          <div class="fg">
+            <label for="ap-name">Full name *</label>
+            <input
+              id="ap-name"
+              type="text"
+              placeholder="Fatou Jallow"
+              autocomplete="name"
+            />
+          </div>
+          <div class="frow">
+            <div class="fg">
+              <label for="ap-email">UTG email *</label>
+              <input id="ap-email" type="email" placeholder="you@utg.edu.gm" />
+            </div>
+            <div class="fg">
+              <label for="ap-id">Student ID *</label>
+              <input id="ap-id" type="text" placeholder="UTG/2022/CS/045" />
+            </div>
+          </div>
+          <div class="fg">
+            <label for="ap-phone">Phone number (optional)</label>
+            <input id="ap-phone" type="tel" placeholder="+220 ..." />
+          </div>
+          <div class="fg">
+            <label for="ap-note">Why are you a good fit? (optional)</label>
+            <textarea
+              id="ap-note"
+              placeholder="A short note to accompany your application..."
+            ></textarea>
+          </div>
+          <button
+            type="button"
+            class="btn btn-gold modal-fullwidth"
+            onclick="submitApplication()"
+          >
+            Submit Application
+          </button>
+        </div>
+
+        <!-- Success message replaces the form after submitApplication() -->
+        <div class="modal-success" id="applySuccess">
+          &#x2705; Your application details have been recorded. Best of luck!
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FOOTER ────────────────────────────────────────────────────────── -->
+    <footer class="footer" role="contentinfo">
+      <div class="wrap footer-in">
+        <div class="footer__brand">
+          <span class="nav__badge">UTG</span>
+          <span>Opportunity Board</span>
+        </div>
+        <nav class="footer__links" aria-label="Footer navigation">
+          <button onclick="goto('home')">Home</button>
+          <button onclick="goto('opps')">Opportunities</button>
+          <button onclick="goto('about')">About</button>
+          <button onclick="goto('bookmarks')">Bookmarks</button>
+          <button onclick="goto('contact')">Contact</button>
+        </nav>
+        <p class="footer__copy">
+          &#169; 2025 UTG Opportunity Board &middot; Built for students, by
+          students &middot; University of The Gambia
+        </p>
+      </div>
+    </footer>
+
+    <!-- script.js is shared across all app pages -->
+    <script src="script.js"></script>
+    <script>
+      // ── HOME PAGE INIT ──────────────────────────────────────────────────────
+      requireAuth(); // redirect to login.html if no session exists
+      initNav("home"); // highlight "Home" in the nav and wire burger/scroll
+      renderHome(); // fill #homeGrid with the 6 soonest-closing opportunities
+
+      // Allow keyboard activation of category cards.
+      document.querySelectorAll('.cat[role="button"]').forEach((el) => {
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") el.click();
+        });
+      });
+    </script>
+  </body>
+</html>

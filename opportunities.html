@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <!-- styles.css holds all visual tokens, layout, components, and new auth/modal rules -->
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .btn-full {
+        width: 100%;
+      }
+
+      .btn-spaced {
+        margin-top: 6px;
+      }
+
+      #applySub {
+        color: var(--ink-4);
+        font-size: 0.8rem;
+        margin-top: 2px;
+      }
+
+      #applySuccess {
+        display: none;
+      }
+    </style>
+    <title>Opportunities — UTG Opportunity Board</title>
+  </head>
+  <body>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ── NAV ─────────────────────────────────────────────────────────────── -->
+    <header>
+      <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+        <div class="nav__inner">
+          <!-- Logo: clicking it always goes to the home page -->
+          <div
+            class="nav__logo"
+            onclick="goto('home')"
+            role="button"
+            tabindex="0"
+            aria-label="UTG Opportunity Board home"
+          >
+            <span class="nav__badge">UTG</span>
+            <span class="nav__name">Opportunity <em>Board</em></span>
+          </div>
+
+          <!-- Desktop nav links — data-page maps to PAGE_MAP keys in script.js -->
+          <div
+            class="nav__links"
+            role="menubar"
+            aria-label="Primary navigation"
+          >
+            <button
+              type="button"
+              class="nav__link"
+              data-page="home"
+              role="menuitem"
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              class="nav__link"
+              data-page="opps"
+              role="menuitem"
+            >
+              Opportunities
+            </button>
+            <button
+              type="button"
+              class="nav__link"
+              data-page="post"
+              role="menuitem"
+            >
+              Post Opportunity
+            </button>
+            <button
+              type="button"
+              class="nav__link"
+              data-page="about"
+              role="menuitem"
+            >
+              About
+            </button>
+            <button
+              type="button"
+              class="nav__link"
+              data-page="bookmarks"
+              role="menuitem"
+            >
+              Bookmarks<span class="nav__bm-count" id="bmCount" hidden>0</span>
+            </button>
+            <button
+              type="button"
+              class="nav__link"
+              data-page="contact"
+              role="menuitem"
+            >
+              Contact
+            </button>
+          </div>
+          <!-- User pill: painted by paintUserPill() in script.js -->
+          <div
+            class="nav__user"
+            id="navUserPill"
+            aria-label="Signed-in user"
+          ></div>
+
+          <!-- Hamburger button (visible on mobile only via CSS) -->
+          <button
+            type="button"
+            class="nav__burger"
+            id="burger"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+        <!-- Mobile drawer — toggled by the hamburger button -->
+        <div
+          class="nav__mobile"
+          id="mobileMenu"
+          role="menu"
+          aria-label="Mobile navigation"
+        >
+          <button
+            type="button"
+            class="nav__link"
+            data-page="home"
+            role="menuitem"
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            class="nav__link"
+            data-page="opps"
+            role="menuitem"
+          >
+            Opportunities
+          </button>
+          <button
+            type="button"
+            class="nav__link"
+            data-page="post"
+            role="menuitem"
+          >
+            Post Opportunity
+          </button>
+          <button
+            type="button"
+            class="nav__link"
+            data-page="about"
+            role="menuitem"
+          >
+            About
+          </button>
+          <button
+            type="button"
+            class="nav__link"
+            data-page="bookmarks"
+            role="menuitem"
+          >
+            Bookmarks
+          </button>
+          <button
+            type="button"
+            class="nav__link"
+            data-page="contact"
+            role="menuitem"
+          >
+            Contact
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════
+     OPPORTUNITIES PAGE  (opportunities.html)
+     Full searchable, filterable listing with category chips and
+     a sidebar with location/pay/deadline filters.
+══════════════════════════════════════════════════════════════ -->
+    <main id="mainContent" aria-label="Opportunities listing">
+      <!-- ── PAGE HERO (search bar + chips) ───────────────────── -->
+      <div class="pg-hero">
+        <h1>Find Your Opportunity</h1>
+        <p>
+          Search internships, scholarships, competitions, workshops and more —
+          all in one place.
+        </p>
+
+        <!-- Search bar — triggers doSearch() which calls renderOpps() -->
+        <div class="searchbar" role="search">
+          <label for="searchInput" class="sr-only">Search opportunities</label>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search by title, organization, or keyword..."
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-controls="searchSuggestions"
+            aria-expanded="false"
+          />
+          <button onclick="doSearch()" aria-label="Search">Search</button>
+          <div
+            class="search-suggestions"
+            id="searchSuggestions"
+            role="listbox"
+          ></div>
+        </div>
+
+        <!-- Category chips — clicking one sets activeType and re-renders -->
+        <div class="chips" role="group" aria-label="Filter by category">
+          <button class="chip on" data-type="all">All</button>
+          <button class="chip" data-type="internship">Internships</button>
+          <button class="chip" data-type="scholarship">Scholarships</button>
+          <button class="chip" data-type="competition">Competitions</button>
+          <button class="chip" data-type="workshop">Workshops</button>
+          <button class="chip" data-type="grant">Grants</button>
+          <button class="chip" data-type="volunteer">Volunteer</button>
+        </div>
+      </div>
+
+      <!-- ── TWO-COLUMN LAYOUT: sidebar + results ──────────────── -->
+      <div class="wrap">
+        <div class="opps-wrap">
+          <!-- ── SIDEBAR FILTERS ─────────────────────────────── -->
+          <aside class="sidebar" aria-label="Refine filters">
+            <div class="sb-sec">
+              <div class="sb-title">Location</div>
+              <div
+                class="filter-group"
+                role="group"
+                aria-label="Location filter"
+              >
+                <label class="cb-label">
+                  <input
+                    type="checkbox"
+                    value="remote"
+                    name="loc"
+                    onchange="applyFilters()"
+                  />
+                  Remote
+                </label>
+                <label class="cb-label">
+                  <input
+                    type="checkbox"
+                    value="banjul"
+                    name="loc"
+                    onchange="applyFilters()"
+                  />
+                  Banjul area
+                </label>
+                <label class="cb-label">
+                  <input
+                    type="checkbox"
+                    value="international"
+                    name="loc"
+                    onchange="applyFilters()"
+                  />
+                  International
+                </label>
+              </div>
+            </div>
+
+            <div class="sb-div"></div>
+
+            <div class="sb-sec">
+              <div class="sb-title">Compensation</div>
+              <div
+                class="filter-group"
+                role="group"
+                aria-label="Compensation filter"
+              >
+                <label class="cb-label">
+                  <input
+                    type="checkbox"
+                    value="paid"
+                    name="pay"
+                    onchange="applyFilters()"
+                  />
+                  Paid
+                </label>
+                <label class="cb-label">
+                  <input
+                    type="checkbox"
+                    value="free"
+                    name="pay"
+                    onchange="applyFilters()"
+                  />
+                  Free / Unpaid
+                </label>
+              </div>
+            </div>
+
+            <div class="sb-div"></div>
+
+            <div class="sb-sec">
+              <div class="sb-title">Deadline window</div>
+              <div
+                class="filter-group"
+                role="group"
+                aria-label="Deadline filter"
+              >
+                <label class="cb-label">
+                  <input
+                    type="radio"
+                    name="dl"
+                    value="all"
+                    onchange="applyFilters()"
+                    checked
+                  />
+                  Any time
+                </label>
+                <label class="cb-label">
+                  <input
+                    type="radio"
+                    name="dl"
+                    value="7"
+                    onchange="applyFilters()"
+                  />
+                  Within 7 days
+                </label>
+                <label class="cb-label">
+                  <input
+                    type="radio"
+                    name="dl"
+                    value="14"
+                    onchange="applyFilters()"
+                  />
+                  Within 14 days
+                </label>
+                <label class="cb-label">
+                  <input
+                    type="radio"
+                    name="dl"
+                    value="30"
+                    onchange="applyFilters()"
+                  />
+                  Within 30 days
+                </label>
+              </div>
+            </div>
+
+            <div class="sb-div"></div>
+            <button class="clear-btn" onclick="clearAllFilters()">
+              Clear all filters
+            </button>
+          </aside>
+
+          <!-- ── MAIN RESULTS COLUMN ─────────────────────────── -->
+          <div class="main-col">
+            <div class="res-hd">
+              <!-- Live count updated by renderOpps() -->
+              <span class="res-count" id="resCount" aria-live="polite"></span>
+              <label for="sortSel" class="sr-only">Sort results</label>
+              <select
+                class="sort-sel"
+                id="sortSel"
+                onchange="applyFilters()"
+                aria-label="Sort opportunities"
+              >
+                <option value="deadline">Closing soonest</option>
+                <option value="newest">Newest first</option>
+                <option value="az">A &ndash; Z</option>
+              </select>
+            </div>
+            <!-- Cards injected here by renderOpps() -->
+            <div
+              class="opp-grid"
+              id="oppGrid"
+              aria-label="Opportunity listings"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- ── DETAILS MODAL ──────────────────────────────────────────────────── -->
+    <!-- Hidden by default; openDetailsModal() adds class "show" to reveal it -->
+    <div
+      class="modal-overlay"
+      id="detailsModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detailsTitle"
+    >
+      <div class="modal-box">
+        <div class="modal-hd">
+          <h3 id="detailsTitle">Opportunity Details</h3>
+          <button
+            class="modal-close"
+            onclick="closeModal('detailsModal')"
+            aria-label="Close"
+          >
+            &#x2715;
+          </button>
+        </div>
+        <div class="modal-body" id="detailsBody"></div>
+        <!-- "Apply Now" inside the details modal closes it then opens the apply modal -->
+        <button
+          type="button"
+          class="btn btn-primary btn-full btn-spaced"
+          id="detailsApplyBtn"
+        >
+          Apply Now
+        </button>
+      </div>
+    </div>
+
+    <!-- ── APPLY MODAL ────────────────────────────────────────────────────── -->
+    <!-- Hidden by default; openApplyModal() populates and reveals it -->
+    <div
+      class="modal-overlay"
+      id="applyModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="applyTitle"
+    >
+      <div class="modal-box">
+        <div class="modal-hd">
+          <div>
+            <h3 id="applyTitle">Apply</h3>
+            <!-- Sub-heading filled with org name + deadline by openApplyModal() -->
+            <p id="applySub"></p>
+          </div>
+          <button
+            class="modal-close"
+            onclick="closeModal('applyModal')"
+            aria-label="Close"
+          >
+            &#x2715;
+          </button>
+        </div>
+
+        <!-- Application form — visible by default inside the modal -->
+        <div id="applyForm">
+          <!-- Hidden field stores which opportunity this application is for -->
+          <input type="hidden" id="applyOppId" />
+
+          <div class="fg">
+            <label for="ap-name">Full name *</label>
+            <input
+              id="ap-name"
+              type="text"
+              placeholder="Ebrima A Touray"
+              autocomplete="name"
+            />
+          </div>
+          <div class="frow">
+            <div class="fg">
+              <label for="ap-email">UTG email *</label>
+              <input id="ap-email" type="email" placeholder="you@utg.edu.gm" />
+            </div>
+            <div class="fg">
+              <label for="ap-id">Student ID *</label>
+              <input id="ap-id" type="text" placeholder="20221045" />
+            </div>
+          </div>
+          <div class="fg">
+            <label for="ap-phone">Phone number (optional)</label>
+            <input id="ap-phone" type="tel" placeholder="+220 ..." />
+          </div>
+          <div class="fg">
+            <label for="ap-note">Why are you a good fit? (optional)</label>
+            <textarea
+              id="ap-note"
+              placeholder="A short note to accompany your application..."
+            ></textarea>
+          </div>
+          <button
+            type="button"
+            class="btn btn-gold btn-full"
+            onclick="submitApplication()"
+          >
+            Submit Application
+          </button>
+        </div>
+
+        <!-- Success message replaces the form after submitApplication() -->
+        <div class="modal-success" id="applySuccess">
+          &#x2705; Your application details have been recorded. Best of luck!
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FOOTER ────────────────────────────────────────────────────────── -->
+    <footer class="footer" role="contentinfo">
+      <div class="wrap footer-in">
+        <div class="footer__brand">
+          <span class="nav__badge">UTG</span>
+          <span>Opportunity Board</span>
+        </div>
+        <nav class="footer__links" aria-label="Footer navigation">
+          <button onclick="goto('home')">Home</button>
+          <button onclick="goto('opps')">Opportunities</button>
+          <button onclick="goto('about')">About</button>
+          <button onclick="goto('bookmarks')">Bookmarks</button>
+          <button onclick="goto('contact')">Contact</button>
+        </nav>
+        <p class="footer__copy">
+          &#169; 2025 UTG Opportunity Board &middot; Built for students, by
+          students &middot; University of The Gambia
+        </p>
+      </div>
+    </footer>
+
+    <!-- script.js is shared across all app pages -->
+    <script src="script.js"></script>
+    <script>
+      // ── OPPORTUNITIES PAGE INIT ─────────────────────────────────────────────
+      requireAuth(); // bounce to login.html if no active session
+      initNav("opps"); // highlight "Opportunities" in the nav
+      initOppsPage(); // wire chips, search bar, read ?type= URL param, render
+    </script>
+  </body>
+</html>

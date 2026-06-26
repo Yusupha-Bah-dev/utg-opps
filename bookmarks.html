@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <!-- styles.css holds all visual tokens, layout, components, and new auth/modal rules -->
+    <link rel="stylesheet" href="styles.css" />
+    <title>Bookmarks — UTG Opportunity Board</title>
+  </head>
+  <body>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ── NAV ─────────────────────────────────────────────────────────────── -->
+    <header>
+      <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+        <div class="nav__inner">
+          <!-- Logo: clicking it always goes to the home page -->
+          <div
+            class="nav__logo"
+            onclick="goto('home')"
+            role="button"
+            tabindex="0"
+            aria-label="UTG Opportunity Board home"
+          >
+            <span class="nav__badge">UTG</span>
+            <span class="nav__name">Opportunity <em>Board</em></span>
+          </div>
+
+          <!-- Desktop nav links — data-page maps to PAGE_MAP keys in script.js -->
+          <div class="nav__links" role="menubar">
+            <button class="nav__link" data-page="home" role="menuitem">
+              Home
+            </button>
+            <button class="nav__link" data-page="opps" role="menuitem">
+              Opportunities
+            </button>
+            <button class="nav__link" data-page="post" role="menuitem">
+              Post Opportunity
+            </button>
+            <button class="nav__link" data-page="about" role="menuitem">
+              About
+            </button>
+            <button class="nav__link" data-page="bookmarks" role="menuitem">
+              Bookmarks<span class="nav__bm-count" id="bmCount" hidden>0</span>
+            </button>
+            <button class="nav__link" data-page="contact" role="menuitem">
+              Contact
+            </button>
+          </div>
+          <!-- User pill: painted by paintUserPill() in script.js -->
+          <div
+            class="nav__user"
+            id="navUserPill"
+            aria-label="Signed-in user"
+          ></div>
+
+          <!-- Hamburger button (visible on mobile only via CSS) -->
+          <button
+            class="nav__burger"
+            id="burger"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+        <!-- Mobile drawer — toggled by the hamburger button -->
+        <div class="nav__mobile" id="mobileMenu" role="menu">
+          <button class="nav__link" data-page="home" role="menuitem">
+            Home
+          </button>
+          <button class="nav__link" data-page="opps" role="menuitem">
+            Opportunities
+          </button>
+          <button class="nav__link" data-page="post" role="menuitem">
+            Post Opportunity
+          </button>
+          <button class="nav__link" data-page="about" role="menuitem">
+            About
+          </button>
+          <button class="nav__link" data-page="bookmarks" role="menuitem">
+            Bookmarks
+          </button>
+          <button class="nav__link" data-page="contact" role="menuitem">
+            Contact
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════
+     BOOKMARKS PAGE  (bookmarks.html)
+     Shows all opportunities the student has saved (bookmarked).
+     Bookmarks are stored in localStorage under "utg_bm".
+══════════════════════════════════════════════════════════════ -->
+    <main id="mainContent" aria-label="Saved bookmarks" background="skyblue">
+      <div class="pg-hero">
+        <h1>Your Bookmarks</h1>
+        <p>
+          Opportunities you have saved for later — review them and apply before
+          deadlines close.
+        </p>
+      </div>
+
+      <div class="bm-page wrap">
+        <div class="bm-hd">
+          <!-- Updated by renderBookmarks() with the count of saved items -->
+          <h2 id="bmTitle">Saved opportunities</h2>
+          <button
+            class="btn btn-outline btn-sm"
+            onclick="clearAllBookmarks()"
+            id="clearBmBtn"
+            hidden
+          >
+            Clear all
+          </button>
+        </div>
+        <!-- renderBookmarks() fills this grid on page load -->
+        <div
+          id="bmGrid"
+          class="opp-grid"
+          aria-label="Bookmarked opportunities"
+          aria-live="polite"
+        ></div>
+      </div>
+    </main>
+    <!-- ── DETAILS MODAL ──────────────────────────────────────────────────── -->
+    <!-- Hidden by default; openDetailsModal() adds class "show" to reveal it -->
+    <div
+      class="modal-overlay"
+      id="detailsModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detailsTitle"
+    >
+      <div class="modal-box">
+        <div class="modal-hd">
+          <h3 id="detailsTitle">Opportunity Details</h3>
+          <button
+            class="modal-close"
+            onclick="closeModal('detailsModal')"
+            aria-label="Close"
+          >
+            &#x2715;
+          </button>
+        </div>
+        <div class="modal-body" id="detailsBody"></div>
+        <!-- "Apply Now" inside the details modal closes it then opens the apply modal -->
+        <button
+          class="btn btn-primary full-width details-apply"
+          id="detailsApplyBtn"
+        >
+          Apply Now
+        </button>
+      </div>
+    </div>
+
+    <!-- ── APPLY MODAL ────────────────────────────────────────────────────── -->
+    <!-- Hidden by default; openApplyModal() populates and reveals it -->
+    <div
+      class="modal-overlay"
+      id="applyModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="applyTitle"
+    >
+      <div class="modal-box">
+        <div class="modal-hd">
+          <div>
+            <h3 id="applyTitle">Apply</h3>
+            <!-- Sub-heading filled with org name + deadline by openApplyModal() -->
+            <p id="applySub" class="modal-subtext"></p>
+          </div>
+          <button
+            class="modal-close"
+            onclick="closeModal('applyModal')"
+            aria-label="Close"
+          >
+            &#x2715;
+          </button>
+        </div>
+
+        <!-- Application form — visible by default inside the modal -->
+        <div id="applyForm">
+          <!-- Hidden field stores which opportunity this application is for -->
+          <input type="hidden" id="applyOppId" />
+
+          <div class="fg">
+            <label for="ap-name">Full name *</label>
+            <input
+              id="ap-name"
+              type="text"
+              placeholder="Fatou Jallow"
+              autocomplete="name"
+            />
+          </div>
+          <div class="frow">
+            <div class="fg">
+              <label for="ap-email">UTG email *</label>
+              <input id="ap-email" type="email" placeholder="you@utg.edu.gm" />
+            </div>
+            <div class="fg">
+              <label for="ap-id">Student ID *</label>
+              <input id="ap-id" type="text" placeholder="UTG/2022/CS/045" />
+            </div>
+          </div>
+          <div class="fg">
+            <label for="ap-phone">Phone number (optional)</label>
+            <input id="ap-phone" type="tel" placeholder="+220 ..." />
+          </div>
+          <div class="fg">
+            <label for="ap-note">Why are you a good fit? (optional)</label>
+            <textarea
+              id="ap-note"
+              placeholder="A short note to accompany your application..."
+            ></textarea>
+          </div>
+          <button class="btn btn-gold full-width" onclick="submitApplication()">
+            Submit Application
+          </button>
+        </div>
+
+        <!-- Success message replaces the form after submitApplication() -->
+        <div class="modal-success" id="applySuccess" hidden>
+          &#x2705; Your application details have been recorded. Best of luck!
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FOOTER ────────────────────────────────────────────────────────── -->
+    <footer class="footer" role="contentinfo">
+      <div class="wrap footer-in">
+        <div class="footer__brand">
+          <span class="nav__badge">UTG</span>
+          <span>Opportunity Board</span>
+        </div>
+        <nav class="footer__links" aria-label="Footer navigation">
+          <button onclick="goto('home')">Home</button>
+          <button onclick="goto('opps')">Opportunities</button>
+          <button onclick="goto('about')">About</button>
+          <button onclick="goto('bookmarks')">Bookmarks</button>
+          <button onclick="goto('contact')">Contact</button>
+        </nav>
+        <p class="footer__copy">
+          &#169; 2025 UTG Opportunity Board &middot; Built for students, by
+          students &middot; University of The Gambia
+        </p>
+      </div>
+    </footer>
+
+    <!-- script.js is shared across all app pages -->
+    <script src="script.js"></script>
+    <script>
+      // ── BOOKMARKS PAGE INIT ─────────────────────────────────────────────────
+      requireAuth(); // redirect to login.html if not signed in
+      initNav("bookmarks"); // highlight "Bookmarks" in the nav
+      renderBookmarks(); // fill the grid with saved opportunities
+    </script>
+  </body>
+</html>

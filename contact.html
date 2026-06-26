@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <!-- styles.css holds all visual tokens, layout, components, and new auth/modal rules -->
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .btn-full-width {
+        width: 100%;
+        margin-top: 6px;
+      }
+    </style>
+    <title>Contact — UTG Opportunity Board</title>
+  </head>
+  <body>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ── NAV ─────────────────────────────────────────────────────────────── -->
+    <header>
+      <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+        <div class="nav__inner">
+          <!-- Logo: clicking it always goes to the home page -->
+          <div
+            class="nav__logo"
+            onclick="goto('home')"
+            role="button"
+            tabindex="0"
+            aria-label="UTG Opportunity Board home"
+          >
+            <span class="nav__badge">UTG</span>
+            <span class="nav__name">Opportunity <em>Board</em></span>
+          </div>
+
+          <!-- Desktop nav links — data-page maps to PAGE_MAP keys in script.js -->
+          <div class="nav__links" role="menubar">
+            <button class="nav__link" data-page="home" role="menuitem">
+              Home
+            </button>
+            <button class="nav__link" data-page="opps" role="menuitem">
+              Opportunities
+            </button>
+            <button class="nav__link" data-page="post" role="menuitem">
+              Post Opportunity
+            </button>
+            <button class="nav__link" data-page="about" role="menuitem">
+              About
+            </button>
+            <button class="nav__link" data-page="bookmarks" role="menuitem">
+              Bookmarks<span class="nav__bm-count" id="bmCount" hidden>0</span>
+            </button>
+            <button class="nav__link" data-page="contact" role="menuitem">
+              Contact
+            </button>
+          </div>
+
+          <!-- User pill: painted by paintUserPill() in script.js -->
+          <div
+            class="nav__user"
+            id="navUserPill"
+            aria-label="Signed-in user"
+          ></div>
+
+          <!-- Hamburger button (visible on mobile only via CSS) -->
+          <button
+            class="nav__burger"
+            id="burger"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+        <!-- Mobile drawer — toggled by the hamburger button -->
+        <div class="nav__mobile" id="mobileMenu" role="menu">
+          <button class="nav__link" data-page="home" role="menuitem">
+            Home
+          </button>
+          <button class="nav__link" data-page="opps" role="menuitem">
+            Opportunities
+          </button>
+          <button class="nav__link" data-page="post" role="menuitem">
+            Post Opportunity
+          </button>
+          <button class="nav__link" data-page="about" role="menuitem">
+            About
+          </button>
+          <button class="nav__link" data-page="bookmarks" role="menuitem">
+            Bookmarks
+          </button>
+          <button class="nav__link" data-page="contact" role="menuitem">
+            Contact
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════
+     CONTACT PAGE  (contact.html)
+     Lets anyone submit an opportunity for the board admins to
+     review and publish. Validated client-side; in production
+     this would POST to a server endpoint.
+══════════════════════════════════════════════════════════════ -->
+    <main id="mainContent" aria-label="Contact page">
+      <div class="pg-hero">
+        <h1>Get in Touch</h1>
+        <p>
+          Submit a new opportunity, report an issue, or just say hello to the
+          team.
+        </p>
+      </div>
+
+      <div class="contact-body">
+        <div class="wrap">
+          <div class="contact-grid">
+            <!-- ── LEFT COLUMN: info ─────────────────────────── -->
+            <div class="contact-info">
+              <h2>Submit an <em>opportunity</em></h2>
+              <p>
+                Know of an internship, scholarship, or competition that UTG
+                students should know about? Fill in the form and the board team
+                will review and publish it within 48 hours.
+              </p>
+              <div class="ci-items">
+                <div class="ci-item">
+                  <div class="ci-ico" aria-hidden="true">&#x1F4CD;</div>
+                  <div class="ci-text">
+                    <label>Location</label>
+                    <span>University of The Gambia, Kanifing Campus</span>
+                  </div>
+                </div>
+
+                <div class="ci-item">
+                  <div class="ci-ico" aria-hidden="true">&#x2709;&#xFE0F;</div>
+                  <div class="ci-text">
+                    <label>Email</label>
+                    <span>opportunities@utg.edu.gm</span>
+                  </div>
+                </div>
+
+                <div class="ci-item">
+                  <div class="ci-ico" aria-hidden="true">&#x23F1;&#xFE0F;</div>
+                  <div class="ci-text">
+                    <label>Review time</label>
+                    <span>Within 48 hours</span>
+                  </div>
+                </div>
+
+                <div class="ci-item">
+                  <div class="ci-ico" aria-hidden="true">&#x1F4F1;</div>
+                  <div class="ci-text">
+                    <label>Quick post</label>
+                    <span>
+                      Want it live immediately?
+                      <button
+                        type="button"
+                        class="see-all"
+                        onclick="goto('post')"
+                      >
+                        Post it yourself &rarr;
+                      </button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── RIGHT COLUMN: form ────────────────────────── -->
+            <div class="cform" role="form" aria-label="Submit opportunity form">
+              <h3>Submit an Opportunity</h3>
+
+              <div class="frow">
+                <div class="fg">
+                  <label for="f-name">Your name *</label>
+                  <input
+                    id="f-name"
+                    type="text"
+                    required
+                    placeholder="Ebrima A Touray"
+                    autocomplete="name"
+                  />
+                  <span class="ferr" id="err-name"
+                    >Please enter your name.</span
+                  >
+                </div>
+                <div class="fg">
+                  <label for="f-email">Email address *</label>
+                  <input
+                    id="f-email"
+                    type="email"
+                    required
+                    placeholder="you@utg.edu.gm"
+                    autocomplete="email"
+                  />
+                  <span class="ferr" id="err-email"
+                    >Enter a valid email address.</span
+                  >
+                </div>
+              </div>
+
+              <div class="fg">
+                <label for="f-opp">Opportunity title *</label>
+                <input
+                  id="f-opp"
+                  type="text"
+                  placeholder="e.g. Software Engineering Intern at NAWEC"
+                />
+                <span class="ferr" id="err-opp"
+                  >Please enter the opportunity title.</span
+                >
+              </div>
+
+              <div class="frow">
+                <div class="fg">
+                  <label for="f-type">Type *</label>
+                  <select id="f-type" required>
+                    <option value="">Select type...</option>
+                    <option value="internship">Internship</option>
+                    <option value="scholarship">Scholarship</option>
+                    <option value="competition">Competition</option>
+                    <option value="workshop">Workshop</option>
+                    <option value="grant">Grant</option>
+                    <option value="volunteer">Volunteer</option>
+                  </select>
+                  <span class="ferr" id="err-type">Please select a type.</span>
+                </div>
+                <div class="fg">
+                  <label for="f-dl">Application deadline *</label>
+                  <input id="f-dl" type="date" required />
+                  <span class="ferr" id="err-dl"
+                    >Please select a deadline date.</span
+                  >
+                </div>
+              </div>
+
+              <div class="fg">
+                <label for="f-desc">Description *</label>
+                <textarea
+                  id="f-desc"
+                  required
+                  placeholder="Describe the opportunity, requirements, benefits, and how to apply..."
+                ></textarea>
+                <span class="ferr" id="err-desc"
+                  >Please add a description (min 20 characters).</span
+                >
+              </div>
+
+              <div class="fg">
+                <label for="f-link">Application link (optional)</label>
+                <input
+                  id="f-link"
+                  type="url"
+                  placeholder="https://..."
+                  autocomplete="url"
+                />
+                <span class="ferr" id="err-link"
+                  >Enter a valid URL starting with https://</span
+                >
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-full-width"
+                onclick="submitForm()"
+              >
+                Submit Opportunity
+              </button>
+
+              <!-- Success banner — shown by submitForm() after validation passes -->
+              <div class="fsuccess" id="formSuccess" role="alert">
+                &#x2705; Thank you! Your submission has been received. We will
+                review it and publish it within 48 hours.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- ── FOOTER ────────────────────────────────────────────────────────── -->
+    <footer class="footer" role="contentinfo">
+      <div class="wrap footer-in">
+        <div class="footer__brand">
+          <span class="nav__badge">UTG</span>
+          <span>Opportunity Board</span>
+        </div>
+        <nav class="footer__links" aria-label="Footer navigation">
+          <button onclick="goto('home')">Home</button>
+          <button onclick="goto('opps')">Opportunities</button>
+          <button onclick="goto('about')">About</button>
+          <button onclick="goto('bookmarks')">Bookmarks</button>
+          <button onclick="goto('contact')">Contact</button>
+        </nav>
+        <p class="footer__copy">
+          &#169; 2025 UTG Opportunity Board &middot; Built for students, by
+          students &middot; University of The Gambia
+        </p>
+      </div>
+    </footer>
+
+    <!-- script.js is shared across all app pages -->
+    <script src="script.js"></script>
+    <script>
+      // ── CONTACT PAGE INIT ────────────────────────────────────────────────────
+      requireAuth(); // redirect to login.html if not signed in
+      initNav("contact"); // highlight "Contact" in the nav
+      bindContactErrors(); // clear red error state as the student types
+    </script>
+  </body>
+</html>

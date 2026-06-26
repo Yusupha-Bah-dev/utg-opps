@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <!-- styles.css holds all visual tokens, layout, components, and new auth/modal rules -->
+    <link rel="stylesheet" href="styles.css" />
+    <title>About — UTG Opportunity Board</title>
+  </head>
+
+  <body>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ── NAV ─────────────────────────────────────────────────────────────── -->
+    <header>
+      <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+        <div class="nav__inner">
+          <!-- Logo: clicking it always goes to the home page -->
+          <div
+            class="nav__logo"
+            onclick="goto('home')"
+            role="button"
+            tabindex="0"
+            aria-label="UTG Opportunity Board home"
+          >
+            <span class="nav__badge">UTG</span>
+            <span class="nav__name">Opportunity <em>Board</em></span>
+          </div>
+
+          <!-- Desktop nav links — data-page maps to PAGE_MAP keys in script.js -->
+          <div class="nav__links" role="menubar">
+            <button class="nav__link" data-page="home" role="menuitem">
+              Home
+            </button>
+            <button class="nav__link" data-page="opps" role="menuitem">
+              Opportunities
+            </button>
+            <button class="nav__link" data-page="post" role="menuitem">
+              Post Opportunity
+            </button>
+            <button class="nav__link" data-page="about" role="menuitem">
+              About
+            </button>
+            <button class="nav__link" data-page="bookmarks" role="menuitem">
+              Bookmarks<span class="nav__bm-count" id="bmCount" hidden>0</span>
+            </button>
+            <button class="nav__link" data-page="contact" role="menuitem">
+              Contact
+            </button>
+          </div>
+          <!-- User pill: painted by paintUserPill() in script.js -->
+          <div
+            class="nav__user"
+            id="navUserPill"
+            aria-label="Signed-in user"
+          ></div>
+
+          <!-- Hamburger button (visible on mobile only via CSS) -->
+          <button
+            class="nav__burger"
+            id="burger"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+        <!-- Mobile drawer — toggled by the hamburger button -->
+        <div class="nav__mobile" id="mobileMenu" role="menu">
+          <button class="nav__link" data-page="home" role="menuitem">
+            Home
+          </button>
+          <button class="nav__link" data-page="opps" role="menuitem">
+            Opportunities
+          </button>
+          <button class="nav__link" data-page="post" role="menuitem">
+            Post Opportunity
+          </button>
+          <button class="nav__link" data-page="about" role="menuitem">
+            About
+          </button>
+          <button class="nav__link" data-page="bookmarks" role="menuitem">
+            Bookmarks
+          </button>
+          <button class="nav__link" data-page="contact" role="menuitem">
+            Contact
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════
+     ABOUT PAGE  (about.html)
+     Covers: the University of The Gambia, why the board was
+     built, HCI design principles applied, and the team.
+══════════════════════════════════════════════════════════════ -->
+    <main aria-label="About page">
+      <div class="pg-hero">
+        <h1>About the Board</h1>
+        <p>
+          Built by UTG students, for UTG students &mdash; because missing an
+          opportunity should never come down to simply not knowing it existed.
+        </p>
+      </div>
+
+      <div class="about-body">
+        <!-- ── ABOUT UTG ────────────────────────────────────────── -->
+        <div class="wrap">
+          <div class="about-grid">
+            <div class="about-txt">
+              <h2>About the <em>University</em></h2>
+              <p>
+                The <strong>University of The Gambia (UTG)</strong> is the
+                country&#39;s first and largest public university, established
+                in <strong>1999</strong>. Its motto,
+                <em>&ldquo;Knowledge for Service,&rdquo;</em> guides its mission
+                to provide accessible, high-quality higher education to Gambians
+                and the wider West African region.
+              </p>
+              <p>
+                UTG operates across several campuses &mdash; including
+                <strong>Faraba Banta</strong>, <strong>Brikama</strong>, and
+                <strong>Kanifing</strong> &mdash; and is organized into
+                faculties covering Humanities &amp; Social Sciences, Science
+                &amp; Agriculture, Law, Business &amp; Management Sciences,
+                Education, and Medicine &amp; Allied Health Sciences.
+              </p>
+              <p>
+                The <strong>UTG Opportunity Board</strong> is a student-built
+                project that centralizes internships, scholarships,
+                competitions, and more so that no UTG student ever misses a
+                life-changing opportunity because they did not know where to
+                look.
+              </p>
+            </div>
+            <div class="about-visual" aria-label="UTG statistics">
+              <div class="av-stat">
+                <div class="av-n">1999</div>
+                <div class="av-l">Year UTG was founded</div>
+              </div>
+              <div class="av-stat">
+                <div class="av-n">6</div>
+                <div class="av-l">Academic faculties</div>
+              </div>
+              <div class="av-stat">
+                <div class="av-n">3</div>
+                <div class="av-l">Campuses across The Gambia</div>
+              </div>
+              <div class="av-stat">
+                <div class="av-n">UTG</div>
+                <div class="av-l">Student-built board</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── HCI PRINCIPLES ───────────────────────────────────── -->
+        <div class="principles">
+          <div class="wrap">
+            <div class="sec__hd">
+              <h2>
+                HCI principles
+                <em>for UTG students</em>
+              </h2>
+              <p>
+                Practical design decisions that make finding internships,
+                scholarships and competitions easier for every student.
+              </p>
+            </div>
+            <div class="p-grid">
+              <div class="p-card">
+                <div class="p-ico">&#x1F4C5;</div>
+                <h3>Clear structure</h3>
+                <p>
+                  Opportunity categories, filters and page sections are arranged
+                  so students can quickly scan results and find what matters
+                  most.
+                </p>
+              </div>
+              <div class="p-card">
+                <div class="p-ico">&#x1F4DD;</div>
+                <h3>Actionable content</h3>
+                <p>
+                  Each listing highlights essential details like deadlines,
+                  eligibility and application steps so users can act with
+                  confidence.
+                </p>
+              </div>
+              <div class="p-card">
+                <div class="p-ico">&#x1F4AC;</div>
+                <h3>Accessible language</h3>
+                <p>
+                  Simple headings, readable paragraphs, and clear button labels
+                  keep the board easy to use for students from every faculty.
+                </p>
+              </div>
+              <div class="p-card">
+                <div class="p-ico">&#x1F4F1;</div>
+                <h3>Mobile-friendly</h3>
+                <p>
+                  The site works smoothly on phones and tablets, so students can
+                  check opportunities on campus or between classes.
+                </p>
+              </div>
+              <div class="p-card">
+                <div class="p-ico">&#x1F512;</div>
+                <h3>Trustworthy feedback</h3>
+                <p>
+                  Confirmations, error messages and bookmark counts give users
+                  clear signals when actions succeed or need attention.
+                </p>
+              </div>
+              <div class="p-card">
+                <div class="p-ico">&#x1F4BB;</div>
+                <h3>Consistent controls</h3>
+                <p>
+                  Buttons, forms and navigation follow the same layout pattern
+                  across pages so students feel familiar with every interaction.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── TEAM ─────────────────────────────────────────────── -->
+        <div class="team wrap">
+          <div class="sec__hd">
+            <h2>
+              Meet the
+              <em>team</em>
+            </h2>
+            <p>HCI Project Group &mdash; University of The Gambia 2025</p>
+          </div>
+          <div class="team-grid">
+            <div class="tcard">
+              <div class="tcard__avatar">&#x1F468;&#x200D;&#x1F4BB;</div>
+              <div class="tcard__name">Yusupha Bah</div>
+              <div class="tcard__role">UI Design &amp; Frontend</div>
+              <div class="tcard__id">20261035</div>
+            </div>
+            <div class="tcard">
+              <div class="tcard__avatar">&#x1F469;&#x200D;&#x1F4BB;</div>
+              <div class="tcard__name">Ebrima A Touray</div>
+              <div class="tcard__role">UX Research &amp; Content</div>
+              <div class="tcard__id">20261034</div>
+            </div>
+            <div class="tcard">
+              <div class="tcard__avatar">&#x1F9D1;&#x200D;&#x1F4BB;</div>
+              <div class="tcard__name">Zeal Sambou</div>
+              <div class="tcard__role">Development &amp; Testing</div>
+              <div class="tcard__id">20211003</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- ── FOOTER ────────────────────────────────────────────────────────── -->
+    <footer class="footer" role="contentinfo">
+      <div class="wrap footer-in">
+        <div class="footer__brand">
+          <span class="nav__badge">UTG</span>
+          <span>Opportunity Board</span>
+        </div>
+        <nav class="footer__links" aria-label="Footer navigation">
+          <button onclick="goto('home')">Home</button>
+          <button onclick="goto('opps')">Opportunities</button>
+          <button onclick="goto('about')">About</button>
+          <button onclick="goto('bookmarks')">Bookmarks</button>
+          <button onclick="goto('contact')">Contact</button>
+        </nav>
+        <p class="footer__copy">
+          &#169; 2025 UTG Opportunity Board &middot; Built for students, by
+          students &middot; University of The Gambia
+        </p>
+      </div>
+    </footer>
+
+    <!-- script.js is shared across all app pages -->
+    <script src="script.js"></script>
+    <script>
+      // ── ABOUT PAGE INIT ─────────────────────────────────────────────────────
+      requireAuth(); // redirect to login.html if not signed in
+      initNav("about"); // highlight "About" in the nav
+    </script>
+  </body>
+</html>
